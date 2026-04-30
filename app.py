@@ -50,8 +50,8 @@ if uploaded_files:
                 # 엑셀 파일 읽기
                 df = pd.read_excel(file)
                 
-                # 추가된 필수 컬럼 '도매가격' 포함
-                required_cols = ['주문일', '브랜드', '상품명', '색상', '사이즈', '수량', '도매가격']
+                # 추가된 필수 컬럼 '도매가' 포함
+                required_cols = ['주문일', '브랜드', '상품명', '색상', '사이즈', '수량', '도매가']
                 
                 # 컬럼 존재 여부 체크
                 missing_cols = [col for col in required_cols if col not in df.columns]
