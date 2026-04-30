@@ -4,7 +4,7 @@ import io
 import re
 
 # 웹앱 기본 설정
-st.set_page_config(page_title="엑셀 데이터 추출 및 합산 앱 V3", layout="wide")
+st.set_page_config(page_title="엑셀 데이터 추출 및 합산 앱 V3.1", layout="wide")
 
 st.title("📊 엑셀 데이터 통합 및 3단계 정산 앱")
 st.write("파일명의 날짜와 주문일을 매칭하여 데이터를 추출하고, 세 가지 형태의 시트로 요약해 줍니다.")
@@ -50,7 +50,7 @@ if uploaded_files:
                 # 엑셀 파일 읽기
                 df = pd.read_excel(file)
                 
-                # 추가된 필수 컬럼 '도매가' 포함
+                # [수정된 부분] '도매가격' -> '도매가'로 정확히 명칭 변경
                 required_cols = ['주문일', '브랜드', '상품명', '색상', '사이즈', '수량', '도매가']
                 
                 # 컬럼 존재 여부 체크
@@ -81,7 +81,7 @@ if uploaded_files:
             df_master = pd.concat(all_data, ignore_index=True)
             df_master = df_master.sort_values(by='주문일')
             
-            # --- Sheet 2: 합산 데이터 생성 (기존 유지) ---
+            # --- Sheet 2: 합산 데이터 생성 ---
             df_summary = df_master.groupby(['브랜드', '상품명', '색상'], as_index=False)['수량'].sum()
             df_summary.rename(columns={'수량': '수량(색상별 합계)'}, inplace=True)
             
@@ -91,9 +91,9 @@ if uploaded_files:
             df_summary_final = pd.merge(df_summary, df_total_per_product, on='상품명', how='left')
             df_summary_final = df_summary_final.sort_values(by=['브랜드', '상품명'])
             
-            # --- Sheet 3: 브랜드/상품별 총합 및 도매가격 생성 (새로 추가) ---
-            # 브랜드와 상품명을 기준으로 수량은 더하고, 도매가격은 묶인 데이터 중 첫 번째 값을 가져옴
-            df_sheet3 = df_master.groupby(['브랜드', '상품명'], as_index=False).agg({'수량': 'sum', '도매가격': 'first'})
+            # --- Sheet 3: 브랜드/상품별 총합 및 도매가 생성 ---
+            # [수정된 부분] 연산 시에도 '도매가격' 대신 '도매가' 사용
+            df_sheet3 = df_master.groupby(['브랜드', '상품명'], as_index=False).agg({'수량': 'sum', '도매가': 'first'})
             df_sheet3.rename(columns={'수량': '상품수량 총합'}, inplace=True)
             df_sheet3 = df_sheet3.sort_values(by=['브랜드', '상품명'])
             
@@ -106,7 +106,7 @@ if uploaded_files:
             
             output.seek(0)
             
-            st.success("✅ 시트 3개가 포함된 최종 정산 파일 처리가 완료되었습니다!")
+            st.success("✅ 오류가 해결되었으며, 시트 3개가 포함된 파일 처리가 완료되었습니다!")
             
             st.download_button(
                 label="📥 3단계 정산 결과 엑셀 다운로드",
